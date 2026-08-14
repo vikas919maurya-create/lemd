@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MonkGo — Remote miner monitoring system. Install the PC client, connect your farm, and view all your ASIC miners from anywhere in the world.">
+    <title>MonkGo | Remote Miner Farm Monitoring</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#FFD700">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+/* ============================================
+   MONKGO — Premium Golden & Black Theme
+   ============================================ */
+:root {
+    --gold-50: #FFF9E6;
+    --gold-100: #FFF0B3;
+    --gold-200: #FFE680;
+    --gold-300: #FFDB4D;
+    --gold-400: #FFD700;
+    --gold-500: #F5C518;
+    --gold-600: #C9A84C;
+    --gold-700: #A68B3C;
+    --bg-primary: #0A0A0A;
+    --bg-secondary: #111111;
+    --bg-card: rgba(20, 20, 20, 0.7);
+    --bg-card-hover: rgba(30, 30, 30, 0.85);
+    --text-primary: #F5F5F5;
+    --text-secondary: #A0A0A0;
+    --text-muted: #666666;
+    --border-color: rgba(255, 215, 0, 0.12);
+    --border-hover: rgba(255, 215, 0, 0.3);
+    --green: #10B981;
+    --red: #EF4444;
+    --gold-gradient: linear-gradient(135deg, #FFD700 0%, #F5C518 40%, #C9A84C 100%);
+    --gold-gradient-text: linear-gradient(135deg, #FFD700 0%, #FFED8A 30%, #FFD700 60%, #C9A84C 100%);
+    --font-primary: 'Outfit', sans-serif;
+    --font-secondary: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --nav-height: 80px;
+    --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-height) + 20px); }
+body {
+    font-family: var(--font-secondary);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-primary); font-weight: 700; line-height: 1.2; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; display: block; }
+button { border: none; background: none; cursor: pointer; font-family: var(--font-secondary); color: var(--text-primary); }
+ul { list-style: none; }
+
+.gold-text {
+    background: var(--gold-gradient-text);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-smooth);
+}
+.glass-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-hover);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.1);
+    transform: translateY(-4px);
+}
+
+/* BUTTONS */
+.btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 32px; font-family: var(--font-primary); font-weight: 600;
+    font-size: 0.95rem; border-radius: var(--radius-md);
+    transition: all var(--transition-smooth); cursor: pointer;
+    position: relative; overflow: hidden; white-space: nowrap;
+}
+.btn-primary {
+    background: var(--gold-gradient); color: #0A0A0A; font-weight: 700;
+    box-shadow: 0 4px 20px rgba(255, 215, 0, 0.25);
+}
+.btn-primary:hover { box-shadow: 0 6px 35px rgba(255, 215, 0, 0.45); transform: translateY(-2px); }
+.btn-outline { border: 2px solid var(--gold-400); color: var(--gold-400); background: transparent; }
+.btn-outline:hover { background: rgba(255, 215, 0, 0.08); box-shadow: 0 0 25px rgba(255, 215, 0, 0.15); transform: translateY(-2px); }
+.btn-large { padding: 18px 42px; font-size: 1.05rem; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* NAVBAR */
+.navbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height);
+    z-index: 1000; background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+    transition: all var(--transition-smooth);
+}
+.navbar.scrolled { background: rgba(10, 10, 10, 0.97); box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
+.nav-container {
+    max-width: 1200px; margin: 0 auto; padding: 0 32px;
+    height: 100%; display: flex; align-items: center; justify-content: space-between;
+}
+/* Logo: Outfit font matching monitoring page header */
+.nav-logo-text {
+    font-family: var(--font-primary);
+    font-size: 1.8rem; font-weight: 900;
+    letter-spacing: 2px;
+    background: var(--gold-gradient-text);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.nav-logo-sub {
+    font-family: var(--font-mono);
+    font-size: 0.6rem; letter-spacing: 2px;
+    color: var(--text-muted); display: block; margin-top: -4px;
+}
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-link {
+    padding: 8px 16px; font-family: var(--font-primary); font-size: 0.88rem;
+    font-weight: 500; color: var(--text-secondary); border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+.nav-link:hover { color: var(--gold-400); background: rgba(255,215,0,0.05); }
+.nav-cta {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 20px;
+    background: var(--gold-gradient); border-radius: var(--radius-sm); color: #0A0A0A;
+    font-family: var(--font-primary); font-weight: 700; font-size: 0.85rem;
+    transition: all var(--transition-smooth);
+}
+.nav-cta:hover { box-shadow: 0 4px 20px rgba(255,215,0,0.4); transform: translateY(-1px); }
+.hamburger { display: none; flex-direction: column; gap: 5px; padding: 8px; }
+.hamburger span { width: 22px; height: 2px; background: var(--gold-400); border-radius: 2px; transition: all 0.2s; }
+.hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+/* HERO */
+.hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; position: relative; overflow: hidden;
+    padding: 120px 32px 80px;
+}
+.hero-bg { position: absolute; inset: 0; pointer-events: none; }
+.hero-orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.3; }
+.hero-orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(255,215,0,0.22) 0%, transparent 70%); top: -15%; right: -10%; animation: float 14s ease-in-out infinite; }
+.hero-orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(201,168,76,0.18) 0%, transparent 70%); bottom: -15%; left: -12%; animation: float 18s ease-in-out infinite reverse; }
+.hero-orb-3 { width: 350px; height: 350px; background: radial-gradient(circle, rgba(255,215,0,0.12) 0%, transparent 70%); top: 50%; left: 50%; transform: translateX(-50%); animation: float 11s ease-in-out infinite 2s; }
+@keyframes float { 0%, 100% { transform: translate(0,0); } 33% { transform: translate(18px,-28px); } 66% { transform: translate(-14px,18px); } }
+.hero-content { position: relative; z-index: 1; max-width: 860px; }
+.hero-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px;
+    background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 100px; font-size: 0.82rem; font-weight: 600;
+    color: var(--gold-400); margin-bottom: 28px;
+    font-family: var(--font-mono); letter-spacing: 1px;
+    animation: fadeInUp 0.7s ease-out;
+}
+/* Big logo text in hero matching EXE/monitor exact Outfit 900 */
+.hero-logo {
+    font-family: var(--font-primary);
+    font-size: clamp(4rem, 12vw, 8rem);
+    font-weight: 900; letter-spacing: 4px;
+    background: var(--gold-gradient-text);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1; margin-bottom: 10px;
+    text-shadow: none;
+    filter: drop-shadow(0 0 40px rgba(255,215,0,0.35));
+    animation: fadeInUp 0.7s ease-out 0.05s backwards;
+}
+.hero-tagline {
+    font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 3px;
+    color: var(--text-muted); text-transform: uppercase; margin-bottom: 24px;
+    animation: fadeInUp 0.7s ease-out 0.1s backwards;
+}
+.hero-title {
+    font-size: clamp(1.5rem, 3.5vw, 2.4rem); font-weight: 800;
+    letter-spacing: -0.02em; margin-bottom: 20px; line-height: 1.3;
+    animation: fadeInUp 0.7s ease-out 0.15s backwards;
+}
+.hero-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); max-width: 620px;
+    margin: 0 auto 40px; line-height: 1.8;
+    animation: fadeInUp 0.7s ease-out 0.2s backwards;
+}
+.hero-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; animation: fadeInUp 0.7s ease-out 0.25s backwards; }
+.hero-stats { display: flex; align-items: center; justify-content: center; gap: 48px; margin-top: 60px; animation: fadeInUp 0.7s ease-out 0.3s backwards; }
+.stat-item { text-align: center; }
+.stat-number { display: block; font-family: var(--font-primary); font-size: 2rem; font-weight: 800; background: var(--gold-gradient-text); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+/* HOW IT WORKS */
+.section { padding: 100px 0; position: relative; }
+.section-container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.section-header { text-align: center; margin-bottom: 60px; }
+.section-tag {
+    display: inline-block; padding: 6px 18px;
+    background: rgba(255,215,0,0.07); border: 1px solid rgba(255,215,0,0.15);
+    border-radius: 100px; font-size: 0.78rem; font-weight: 600;
+    color: var(--gold-500); text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 16px; font-family: var(--font-mono);
+}
+.section-title { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
+.section-desc { font-size: 1rem; color: var(--text-secondary); max-width: 540px; margin: 0 auto; line-height: 1.7; }
+
+/* STEPS / HOW IT WORKS */
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.step-card { padding: 36px 28px; text-align: center; position: relative; }
+.step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 48px; height: 48px; border-radius: 14px;
+    background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.2);
+    font-family: var(--font-primary); font-size: 1.3rem; font-weight: 900;
+    color: var(--gold-400); margin-bottom: 20px;
+}
+.step-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+.step-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+.step-arrow {
+    position: absolute; right: -18px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,215,0,0.3); font-size: 1.5rem; z-index: 2;
+    display: none;
+}
+
+/* DOWNLOAD SECTION */
+.download-section { background: var(--bg-secondary); }
+.download-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 800px; margin: 0 auto; }
+.dl-card { padding: 36px 32px; text-align: center; }
+.dl-card:hover { transform: translateY(-6px); }
+.dl-icon { font-size: 2.8rem; margin-bottom: 16px; }
+.dl-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+.dl-card p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6; }
+.dl-badge {
+    display: inline-block; padding: 4px 12px;
+    background: rgba(255,215,0,0.07); border: 1px solid rgba(255,215,0,0.15);
+    border-radius: 100px; font-size: 0.75rem; font-family: var(--font-mono);
+    color: var(--gold-500); margin-bottom: 20px;
+}
+
+/* PWA INSTALL BAR */
+#pwa-install-bar {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 2000;
+    background: linear-gradient(135deg, #141404 0%, #0A0A00 100%);
+    border-top: 1px solid rgba(255,215,0,0.25);
+    padding: 14px 24px; align-items: center; justify-content: space-between; gap: 16px;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+}
+#pwa-install-bar.show { display: flex; animation: slideUp 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.pwa-bar-left { display: flex; align-items: center; gap: 14px; }
+.pwa-bar-logo { font-family: var(--font-primary); font-size: 1.1rem; font-weight: 900; letter-spacing: 2px; color: var(--gold-400); }
+.pwa-bar-text { font-size: 0.85rem; color: var(--text-secondary); }
+.pwa-bar-btns { display: flex; gap: 10px; align-items: center; }
+#pwa-install-btn {
+    padding: 9px 20px; background: var(--gold-gradient); color: #0A0A0A;
+    border-radius: var(--radius-sm); font-family: var(--font-primary); font-weight: 700;
+    font-size: 0.85rem; cursor: pointer; border: none; transition: all 0.2s;
+}
+#pwa-install-btn:hover { box-shadow: 0 4px 20px rgba(255,215,0,0.4); }
+#pwa-dismiss-btn {
+    padding: 9px 14px; color: var(--text-muted); font-size: 0.85rem;
+    cursor: pointer; border: none; background: none; transition: color 0.2s;
+}
+#pwa-dismiss-btn:hover { color: var(--text-secondary); }
+
+/* FEATURES */
+.features-section { background: var(--bg-primary); }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feat-card { padding: 32px 24px; text-align: center; }
+.feat-icon-wrap {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 64px; height: 64px; border-radius: 18px;
+    background: rgba(255,215,0,0.06); border: 1px solid rgba(255,215,0,0.1);
+    margin-bottom: 18px; font-size: 1.8rem;
+    transition: all var(--transition-smooth);
+}
+.feat-card:hover .feat-icon-wrap { background: rgba(255,215,0,0.12); border-color: rgba(255,215,0,0.25); box-shadow: 0 0 28px rgba(255,215,0,0.1); }
+.feat-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.feat-card p { font-size: 0.87rem; color: var(--text-secondary); line-height: 1.7; }
+
+/* DASHBOARD PREVIEW */
+.preview-section { background: var(--bg-secondary); }
+.preview-box {
+    max-width: 1000px; margin: 0 auto;
+    border-radius: var(--radius-xl); overflow: hidden;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(255,215,0,0.06);
+    background: #080808;
+}
+.preview-bar {
+    background: #0D0D0D; border-bottom: 1px solid var(--border-color);
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+}
+.preview-dots { display: flex; gap: 6px; }
+.preview-dot { width: 10px; height: 10px; border-radius: 50%; }
+.preview-dot.r { background: #EF4444; } .preview-dot.y { background: #F59E0B; } .preview-dot.g { background: #10B981; }
+.preview-url {
+    flex: 1; background: #181818; border-radius: 6px; padding: 4px 14px;
+    font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);
+    text-align: center;
+}
+.preview-inner { padding: 0; }
+.preview-header {
+    background: #0A0A0A; border-bottom: 1px solid rgba(255,215,0,0.1);
+    padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+}
+.preview-header-logo { font-family: var(--font-primary); font-weight: 900; letter-spacing: 2px; font-size: 1.1rem; color: var(--gold-400); }
+.preview-badges { display: flex; gap: 8px; }
+.preview-badge {
+    padding: 3px 10px; border-radius: 4px; font-family: var(--font-mono);
+    font-size: 0.7rem; font-weight: 700;
+}
+.preview-badge.online { background: rgba(16,185,129,0.15); color: #10B981; border: 1px solid rgba(16,185,129,0.3); }
+.preview-badge.gold { background: rgba(255,215,0,0.1); color: var(--gold-400); border: 1px solid rgba(255,215,0,0.2); }
+.preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 14px; }
+.preview-card {
+    background: #121212; border-radius: 8px; border: 1px solid rgba(255,215,0,0.12);
+    padding: 10px; aspect-ratio: 4/3; display: flex; flex-direction: column;
+}
+.preview-card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.preview-card-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 5px var(--green); }
+.preview-card-title { font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700; color: var(--text-secondary); }
+.preview-card-body { flex: 1; background: #060606; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.preview-card-body span { font-family: var(--font-mono); font-size: 0.55rem; color: var(--gold-400); opacity: 0.7; }
+
+/* FAQ */
+.faq-section { background: var(--bg-primary); }
+.faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.faq-item { overflow: hidden; }
+.faq-item:hover { transform: none; }
+.faq-question {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px; text-align: left; font-size: 0.95rem; font-weight: 600;
+    font-family: var(--font-primary); color: var(--text-primary); cursor: pointer; transition: color 0.2s;
+}
+.faq-question:hover { color: var(--gold-400); }
+.faq-chevron { flex-shrink: 0; transition: transform 0.4s; color: var(--gold-500); }
+.faq-item.open .faq-chevron { transform: rotate(180deg); }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), padding 0.5s; padding: 0 24px; }
+.faq-item.open .faq-answer { max-height: 200px; padding: 0 24px 22px; }
+.faq-answer p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.8; }
+
+/* CTA SECTION */
+.cta-section { background: var(--bg-secondary); padding: 80px 0; }
+.cta-box {
+    text-align: center; padding: 64px 40px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.05) 0%, rgba(10,10,10,0.9) 100%);
+    border: 1px solid rgba(255,215,0,0.12); border-radius: var(--radius-xl);
+    position: relative; overflow: hidden;
+}
+.cta-box::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at center, rgba(255,215,0,0.03) 0%, transparent 50%); animation: rotate 20s linear infinite; }
+@keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.cta-content { position: relative; z-index: 1; }
+.cta-box h2 { font-size: clamp(1.6rem, 3vw, 2.5rem); font-weight: 900; margin-bottom: 14px; }
+.cta-box p { font-size: 1rem; color: var(--text-secondary); max-width: 500px; margin: 0 auto 32px; line-height: 1.7; }
+.cta-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+/* FOOTER */
+.footer { background: #080808; padding: 50px 0 0; border-top: 1px solid var(--border-color); }
+.footer-container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; padding-bottom: 40px; }
+.footer-brand-logo { font-family: var(--font-primary); font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--gold-400); margin-bottom: 12px; }
+.footer-brand p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+.footer-links h4 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-500); margin-bottom: 16px; font-family: var(--font-mono); }
+.footer-links li { margin-bottom: 10px; }
+.footer-links a { font-size: 0.85rem; color: var(--text-muted); transition: color 0.2s; }
+.footer-links a:hover { color: var(--gold-400); }
+.footer-bottom { border-top: 1px solid var(--border-color); padding: 20px 0; display: flex; align-items: center; justify-content: space-between; }
+.footer-copy { font-size: 0.78rem; color: var(--text-muted); }
+.footer-made { font-family: var(--font-primary); font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(36px); transition: all 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,215,0,0.4); }
+::selection { background: rgba(255,215,0,0.25); color: var(--gold-100); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .steps-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .download-cards { grid-template-columns: 1fr; max-width: 420px; }
+    .preview-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: span 2; }
+}
+@media (max-width: 768px) {
+    :root { --nav-height: 68px; }
+    .nav-container { padding: 0 20px; }
+    .nav-links {
+        position: fixed; top: 0; right: -100%; width: 270px; height: 100vh;
+        background: rgba(10,10,10,0.98); flex-direction: column;
+        padding: 90px 28px 40px; gap: 4px; transition: right var(--transition-smooth);
+        border-left: 1px solid var(--border-color);
+    }
+    .nav-links.open { right: 0; }
+    .nav-link { width: 100%; padding: 13px 16px; font-size: 1rem; }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .hero { padding: 100px 20px 60px; }
+    .hero-logo { font-size: clamp(3rem, 18vw, 5rem); }
+    .features-grid { grid-template-columns: 1fr; }
+    .section-container { padding: 0 20px; }
+    .footer-top { grid-template-columns: 1fr; gap: 28px; }
+    .footer-brand { grid-column: span 1; }
+    .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    .pwa-bar-text { display: none; }
+    .cta-box { padding: 40px 20px; }
+}
+@media (max-width: 480px) {
+    .hero { padding: 90px 16px 50px; }
+    .hero-stats { gap: 28px; flex-wrap: wrap; }
+    .hero-actions .btn { width: 100%; justify-content: center; }
+    .section { padding: 70px 0; }
+    .preview-grid { grid-template-columns: repeat(2, 1fr); }
+}
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="#" class="nav-logo">
+            <div class="nav-logo-text">MONKGO</div>
+            <span class="nav-logo-sub">MINER OPERATIONS SYSTEM</span>
+        </a>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#how" class="nav-link">How It Works</a></li>
+            <li><a href="#features" class="nav-link">Features</a></li>
+            <li><a href="#download" class="nav-link">Download</a></li>
+            <li><a href="#faq" class="nav-link">FAQ</a></li>
+        </ul>
+        <a href="https://app.monkgo.in" class="nav-cta" id="nav-login-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Open Dashboard
+        </a>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+</nav>
+
+<!-- ══ HERO ════════════════════════════════════════════════════════ -->
+<section class="hero" id="home">
+    <div class="hero-bg">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">⚡ REMOTE MINER MONITORING SYSTEM</div>
+        <div class="hero-logo">MONKGO</div>
+        <div class="hero-tagline">MINER OPERATIONS SYSTEM • CORE COMMAND CONTROL</div>
+        <h1 class="hero-title">Monitor Your Entire Miner Farm<br>From <span class="gold-text">Anywhere In The World</span></h1>
+        <p class="hero-subtitle">Install the MonkGo PC Client on your farm, and your entire fleet of ASIC miners will appear live in your secure online dashboard — accessible from any phone or PC.</p>
+        <div class="hero-actions">
+            <a href="#download" class="btn btn-primary btn-large" id="btn-hero-download">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download PC Client
+            </a>
+            <a href="https://app.monkgo.in" class="btn btn-outline btn-large" id="btn-hero-dashboard">
+                Open My Dashboard →
+            </a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <span class="stat-number" data-count="24">0</span>x7
+                <span class="stat-label">Live Monitoring</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" data-count="0">0</span>
+                <span class="stat-label">Open Router Ports</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" data-count="100">0</span>%
+                <span class="stat-label">Encrypted Tunnel</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ HOW IT WORKS ════════════════════════════════════════════════ -->
+<section class="section" id="how" style="background: var(--bg-secondary);">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <span class="section-tag">Quick Setup</span>
+            <h2 class="section-title">Up and Running in <span class="gold-text">3 Steps</span></h2>
+            <p class="section-desc">No router port forwarding, no static IPs, no complex networking. Just install and go.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card glass-card reveal">
+                <div class="step-num">1</div>
+                <h3>Download & Install</h3>
+                <p>Download the MonkGo PC Client (.exe) and install it on any Windows PC on your farm's local network.</p>
+            </div>
+            <div class="step-card glass-card reveal">
+                <div class="step-num">2</div>
+                <h3>Connect Your Account</h3>
+                <p>Enter your MonkGo account credentials in the client. It auto-discovers all ASIC miners on your local network within seconds.</p>
+            </div>
+            <div class="step-card glass-card reveal">
+                <div class="step-num">3</div>
+                <h3>View Live Dashboard</h3>
+                <p>Open <strong style="color:var(--gold-400)">app.monkgo.in</strong> from any phone, tablet, or PC anywhere in the world and see all your miners live.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ DASHBOARD PREVIEW ══════════════════════════════════════════ -->
+<section class="section preview-section" id="preview">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <span class="section-tag">Live Interface</span>
+            <h2 class="section-title">Full Miner Dashboard <span class="gold-text">Inside Each Card</span></h2>
+            <p class="section-desc">Each card loads the real interactive miner firmware UI — not just data. Control, tune, and monitor from one place.</p>
+        </div>
+        <div class="preview-box reveal">
+            <div class="preview-bar">
+                <div class="preview-dots">
+                    <div class="preview-dot r"></div>
+                    <div class="preview-dot y"></div>
+                    <div class="preview-dot g"></div>
+                </div>
+                <div class="preview-url">app.monkgo.in — MonkGo Command Center</div>
+            </div>
+            <div class="preview-inner">
+                <div class="preview-header">
+                    <div class="preview-header-logo">MONKGO</div>
+                    <div class="preview-badges">
+                        <span class="preview-badge online">● ACTIVE: 4</span>
+                        <span class="preview-badge gold">⚡ CONNECTED</span>
+                    </div>
+                </div>
+                <div class="preview-grid">
+                    <div class="preview-card">
+                        <div class="preview-card-header"><div class="preview-card-dot"></div><div class="preview-card-title">FARM1 NODE 01</div></div>
+                        <div class="preview-card-body"><span>Vnish OS Dashboard</span></div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="preview-card-header"><div class="preview-card-dot"></div><div class="preview-card-title">FARM1 NODE 02</div></div>
+                        <div class="preview-card-body"><span>Braiins OS Dashboard</span></div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="preview-card-header"><div class="preview-card-dot" style="background:var(--red);box-shadow:0 0 5px var(--red)"></div><div class="preview-card-title">FARM1 NODE 03</div></div>
+                        <div class="preview-card-body"><span style="color:var(--red);">OFFLINE</span></div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="preview-card-header"><div class="preview-card-dot"></div><div class="preview-card-title">FARM1 NODE 04</div></div>
+                        <div class="preview-card-body"><span>Stock Firmware UI</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ FEATURES ════════════════════════════════════════════════════ -->
+<section class="section features-section" id="features">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <span class="section-tag">Why MonkGo</span>
+            <h2 class="section-title">Everything You Need to<br><span class="gold-text">Run Your Farm Remotely</span></h2>
+        </div>
+        <div class="features-grid">
+            <div class="feat-card glass-card reveal">
+                <div class="feat-icon-wrap">🔒</div>
+                <h3>Zero Port Forwarding</h3>
+                <p>All traffic is routed through Cloudflare's encrypted outbound tunnels. Your router firewall stays fully closed.</p>
+            </div>
+            <div class="feat-card glass-card reveal">
+                <div class="feat-icon-wrap">⚡</div>
+                <h3>Auto-Discovery</h3>
+                <p>The PC client automatically scans your network and discovers all ASIC miners without any manual IP entry.</p>
+            </div>
+            <div class="feat-card glass-card reveal">
+                <div class="feat-icon-wrap">🖥️</div>
+                <h3>Full Firmware UI</h3>
+                <p>Each miner card loads the complete native firmware interface — Vnish, Braiins, Antminer stock — fully interactive.</p>
+            </div>
+            <div class="feat-card glass-card reveal">
+                <div class="feat-icon-wrap">📱</div>
+                <h3>Works on All Devices</h3>
+                <p>Responsive dashboard works perfectly on phones, tablets, and desktops. Install as a PWA for instant shortcut access.</p>
+            </div>
+            <div class="feat-card glass-card reveal">
+                <div class="feat-icon-wrap">👥</div>
+                <h3>Multi-Farm Groups</h3>
+                <p>Manage multiple farm locations in one account. Miners are grouped by farm with clear labels and status indicators.</p>
+            </div>
+            <div class="feat-card glass-card reveal">
+                <div class="feat-icon-wrap">🛡️</div>
+                <h3>Secure Access Control</h3>
+                <p>Your dashboard is protected by encrypted login. Tunnel URLs are never exposed in the HTML — stored in memory only.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ DOWNLOAD ════════════════════════════════════════════════════ -->
+<section class="section download-section" id="download">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <span class="section-tag">Get Started</span>
+            <h2 class="section-title">Install MonkGo <span class="gold-text">Now</span></h2>
+            <p class="section-desc">Install the PC client on your farm and open your secure dashboard from anywhere.</p>
+        </div>
+        <div class="download-cards">
+            <div class="dl-card glass-card reveal">
+                <div class="dl-icon">💻</div>
+                <span class="dl-badge">Windows • Free</span>
+                <h3>MonkGo PC Client</h3>
+                <p>Install on any Windows PC on your farm's local network. Auto-discovers miners and creates secure encrypted tunnels instantly.</p>
+                <a href="#" class="btn btn-primary btn-full" id="btn-download-exe">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download MonkGo.exe
+                </a>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-top:12px;font-family:var(--font-mono);">Windows 10 / 11 • x64 • ~35 MB</p>
+            </div>
+            <div class="dl-card glass-card reveal">
+                <div class="dl-icon">🌐</div>
+                <span class="dl-badge">Web App • Free</span>
+                <h3>Open Dashboard</h3>
+                <p>Access your live miner monitoring dashboard from any device anywhere in the world. Install as a home screen app for instant access.</p>
+                <a href="https://app.monkgo.in" class="btn btn-outline btn-full" id="btn-open-dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Open My Dashboard
+                </a>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-top:12px;font-family:var(--font-mono);">Works on Phone, Tablet, PC • PWA Installable</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ FAQ ══════════════════════════════════════════════════════════ -->
+<section class="section faq-section" id="faq">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <span class="section-tag">Help Center</span>
+            <h2 class="section-title">Frequently Asked <span class="gold-text">Questions</span></h2>
+        </div>
+        <div class="faq-list">
+            <div class="faq-item glass-card reveal">
+                <button class="faq-question"><span>Does it need port forwarding or a static IP?</span><svg class="faq-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="faq-answer"><p>No — MonkGo uses Cloudflare's outbound encrypted tunnels. Your router never opens any incoming ports. Your farm's real IP address is never exposed to the internet.</p></div>
+            </div>
+            <div class="faq-item glass-card reveal">
+                <button class="faq-question"><span>What miners are supported?</span><svg class="faq-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="faq-answer"><p>Any ASIC miner with a web interface (HTTP) on your local network is supported — Antminer, Whatsminer, AvalonMiner and others. Runs Vnish, Braiins, or stock firmware UI in each card.</p></div>
+            </div>
+            <div class="faq-item glass-card reveal">
+                <button class="faq-question"><span>Is the dashboard secure? Can others access it?</span><svg class="faq-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="faq-answer"><p>Yes — the dashboard requires login to access your miners. Tunnel URLs are stored only in JavaScript RAM and never written to the HTML source, preventing them from being exposed in browser DevTools.</p></div>
+            </div>
+            <div class="faq-item glass-card reveal">
+                <button class="faq-question"><span>Does the PC need to stay on?</span><svg class="faq-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="faq-answer"><p>Yes — the MonkGo PC Client must be running on a PC on the same local network as your miners. It automatically starts with Windows and runs silently in the background.</p></div>
+            </div>
+            <div class="faq-item glass-card reveal">
+                <button class="faq-question"><span>Can I install the dashboard as an app on my phone?</span><svg class="faq-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="faq-answer"><p>Yes! Visit app.monkgo.in in Chrome or Safari and click "Add to Home Screen". This creates a shortcut icon that opens the dashboard in fullscreen with no browser controls — just like a native app.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ CTA ══════════════════════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="section-container">
+        <div class="cta-box glass-card reveal">
+            <div class="cta-content">
+                <h2>Ready to Monitor Your Farm <span class="gold-text">From Anywhere?</span></h2>
+                <p>Download the MonkGo PC Client, install it on your farm, and your miners will appear live in your dashboard in under 2 minutes.</p>
+                <div class="cta-actions">
+                    <a href="#download" class="btn btn-primary btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Get Started Free
+                    </a>
+                    <a href="https://app.monkgo.in" class="btn btn-outline btn-large">Open Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════════════ -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="footer-brand-logo">MONKGO</div>
+                <p>Remote ASIC miner monitoring system. Secure, encrypted, and accessible from anywhere in the world.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#how">How It Works</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#download">Download</a></li>
+                    <li><a href="https://app.monkgo.in">Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#faq">FAQ</a></li>
+                    <li><a href="https://app.monkgo.in">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="footer-copy">© 2026 MonkGo. All rights reserved.</p>
+            <p class="footer-made">A <span class="gold-text">MonkGo</span> Product</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ══ PWA INSTALL BAR ═══════════════════════════════════════════════ -->
+<div id="pwa-install-bar">
+    <div class="pwa-bar-left">
+        <div class="pwa-bar-logo">MONKGO</div>
+        <div class="pwa-bar-text">Install as an app for instant access</div>
+    </div>
+    <div class="pwa-bar-btns">
+        <button id="pwa-install-btn">📲 Install App</button>
+        <button id="pwa-dismiss-btn">Not now</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ── Navbar scroll ────────────────────────────────────────────
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+    }, { passive: true });
+
+    // ── Hamburger menu ───────────────────────────────────────────
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('nav-links');
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navLinks.classList.remove('open');
+        });
+    });
+
+    // ── Scroll reveal ────────────────────────────────────────────
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+        el.style.transitionDelay = `${(i % 4) * 0.07}s`;
+        observer.observe(el);
+    });
+
+    // ── Counter animation ────────────────────────────────────────
+    function animateCounters() {
+        document.querySelectorAll('[data-count]').forEach(el => {
+            if (el.dataset.animated) return;
+            el.dataset.animated = '1';
+            const target = parseInt(el.dataset.count);
+            const dur = 1600; const start = performance.now();
+            const tick = now => {
+                const p = Math.min((now - start) / dur, 1);
+                el.textContent = Math.floor((1 - Math.pow(1-p,3)) * target).toLocaleString();
+                if (p < 1) requestAnimationFrame(tick);
+                else el.textContent = target.toLocaleString();
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+    setTimeout(animateCounters, 600);
+
+    // ── FAQ accordion ────────────────────────────────────────────
+    document.querySelectorAll('.faq-item').forEach(item => {
+        item.querySelector('.faq-question').addEventListener('click', () => {
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+        });
+    });
+
+    // ── Parallax orbs ────────────────────────────────────────────
+    window.addEventListener('mousemove', e => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 2;
+        const y = (e.clientY / window.innerHeight - 0.5) * 2;
+        document.querySelectorAll('.hero-orb').forEach((orb, i) => {
+            orb.style.transform = `translate(${x*(i+1)*10}px,${y*(i+1)*10}px)`;
+        });
+    }, { passive: true });
+
+    // ── EXE download button (update href when R2 link is ready) ──
+    const exeBtn = document.getElementById('btn-download-exe');
+    // TODO: Replace with your R2 public URL once uploaded
+    const EXE_DOWNLOAD_URL = '#'; // e.g. https://pub-xxx.r2.dev/MonkGo.exe
+    exeBtn.href = EXE_DOWNLOAD_URL;
+    if (EXE_DOWNLOAD_URL === '#') {
+        exeBtn.addEventListener('click', e => {
+            e.preventDefault();
+            alert('MonkGo PC Client download coming soon! Contact us on Telegram to get early access.');
+        });
+    }
+
+    // ── PWA Install prompt ────────────────────────────────────────
+    let deferredPrompt = null;
+    const installBar = document.getElementById('pwa-install-bar');
+    const installBtn = document.getElementById('pwa-install-btn');
+    const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+    window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBar.classList.add('show');
+    });
+
+    installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBar.classList.remove('show');
+    });
+
+    dismissBtn.addEventListener('click', () => {
+        installBar.classList.remove('show');
+    });
+
+    // ── Service Worker registration ───────────────────────────────
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+});
+</script>
+</body>
+</html>
